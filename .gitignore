@@ -1,0 +1,26 @@
+# Local Python and Jupyter environment
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Data, generated output and trained models
+/data/
+*.parquet
+LCA_Disclosure_Data_FY*_Q*.xlsx
+federalelections2020.xlsx
+2024presgeresults.xlsx
+SAINC GDPpc.zip
+/output/
+/outputs/
+*.joblib
+*.pkl
+
+# Local configuration and course handout
+.vscode/
+.DS_Store
+.env
+.env.*
+!.env.example
+/FA2026 Project Details.pdf
