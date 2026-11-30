@@ -3,10 +3,10 @@
 Linglan Yang, Haoqian Zhang, Tracy Xie and Xiaoguang Zhao.
 Based on the implemented sections of CIS5450_H1B_Project11_18_2.ipynb.
 
-Local:  python -m pip install -r requirements-h1b.txt
+Local:  python -m pip install -r requirements.txt
         python cis5450_h1b_project.py
-Colab:  upload this script and requirements-h1b.txt to /content, then run
-        %pip install -q -r /content/requirements-h1b.txt
+Colab:  upload this script and requirements.txt to /content, then run
+        %pip install -q -r /content/requirements.txt
         %run /content/cis5450_h1b_project.py
 
 Place clean_final.parquet beside the script or pass --data-dir PATH. Colab also
