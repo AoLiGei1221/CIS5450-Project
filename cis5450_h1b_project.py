@@ -13,8 +13,9 @@ Place clean_final.parquet beside the script or pass --data-dir PATH. Colab also
 recognizes the team's MyDrive/5450_data and MyDrive/5450_data/5450_data folders.
 When both the supplied parquet and data/processed/clean_final.parquet exist,
 the supplied file beside the script (or in --data-dir) takes precedence.
-With raw inputs, supply FY2021–25 Q2/Q3 workbooks, both FEC workbooks and the
-BEA income ZIP in a flat folder or data/raw. Existing yearly caches are reused.
+Place FY2021–25 Q2/Q3 workbooks in data/raw/DOL, election workbooks in
+data/raw/FEC and the income ZIP in data/raw/BEA. Flat folders are also supported.
+Existing yearly caches are reused.
 """
 
 import argparse
@@ -82,11 +83,18 @@ def data_paths(root):
     return raw, data / "cache", data / "processed" / "clean_final.parquet"
 
 
+def raw_file(raw, source, filename):
+    grouped = raw / source / filename
+    flat = raw / filename
+    return flat if not grouped.is_file() and flat.is_file() else grouped
+
+
 def has_project_data(root):
     raw, cache, processed = data_paths(root)
     return any(path.is_file() for path in (
         root / "clean_final.parquet", processed,
-        raw / "LCA_Disclosure_Data_FY2021_Q2.xlsx", raw / "LCA_Disclosure_Data_FY2021_Q3.xlsx",
+        raw_file(raw, "DOL", "LCA_Disclosure_Data_FY2021_Q2.xlsx"),
+        raw_file(raw, "DOL", "LCA_Disclosure_Data_FY2021_Q3.xlsx"),
         raw / "lca_fy2021_full.parquet", cache / "lca_fy2021_full.parquet",
     ))
 
@@ -345,9 +353,9 @@ def rebuild_clean(raw_dir, cache_dir):
     from rapidfuzz import fuzz, process
 
     raw_dir, cache_dir = Path(raw_dir), Path(cache_dir)
-    RAW_POLITICAL_2020 = raw_dir / "federalelections2020.xlsx"
-    RAW_POLITICAL_2024 = raw_dir / "2024presgeresults.xlsx"
-    RAW_INCOME_ZIP = raw_dir / "SAINC GDPpc.zip"
+    RAW_POLITICAL_2020 = raw_file(raw_dir, "FEC", "federalelections2020.xlsx")
+    RAW_POLITICAL_2024 = raw_file(raw_dir, "FEC", "2024presgeresults.xlsx")
+    RAW_INCOME_ZIP = raw_file(raw_dir, "BEA", "SAINC GDPpc.zip")
 
     LCA_YEARS = [2021, 2022, 2023, 2024, 2025]
     # WAGE_RATE_OF_PAY_TO removed: 67% null in FY2021 Q1, not useful
@@ -431,8 +439,8 @@ def rebuild_clean(raw_dir, cache_dir):
             if (directory / filename).is_file():
                 return pd.read_parquet(directory / filename)
         quarters = []
-        for q in [2, 3]:  # Q1(Oct-Dec) and Q4(Jul-Sep) have no Mar-Jun decisions
-            path = raw_dir / f"LCA_Disclosure_Data_FY{fy}_Q{q}.xlsx"
+        for q in [2, 3]:
+            path = raw_file(raw_dir, "DOL", f"LCA_Disclosure_Data_FY{fy}_Q{q}.xlsx")
             if not path.exists():
                 print(f"  FY{fy} Q{q}: missing workbook {path}, skipping quarter.")
                 continue
