@@ -4,7 +4,8 @@ pandas>=2.2
 pyarrow>=12
 matplotlib>=3.7
 seaborn>=0.13
-scikit-learn>=1.3
+scikit-learn>=1.3,<2
+catboost>=1.2,<2
 
 # Rebuilding clean_final.parquet from the source files
 duckdb>=1.0
